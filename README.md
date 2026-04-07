@@ -1,0 +1,1 @@
+这是一个由EF+CORE+.NET9+REDIS+DOCKER+SQL SERVER组成的C#图书管理系统框架
