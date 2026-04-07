@@ -1,0 +1,59 @@
+@model HomePageVm
+@{
+    ViewData["Title"] = "图书仓库概览";
+}
+
+<h1>图书仓库概览</h1>
+
+@if (ViewBag.Error is string err)
+{
+    <div class="alert">@err</div>
+}
+
+@if (Model.Dashboard is { } d)
+{
+    <section class="cards">
+        <div class="card">
+            <span class="label">图书种类</span>
+            <span class="value">@d.TotalBooks</span>
+        </div>
+        <div class="card">
+            <span class="label">仓库数量</span>
+            <span class="value">@d.TotalWarehouses</span>
+        </div>
+        <div class="card">
+            <span class="label">库存总册数</span>
+            <span class="value">@d.TotalStockUnits</span>
+        </div>
+        <div class="card">
+            <span class="label">统计来源</span>
+            <span class="value">@(d.FromCache ? "Redis 缓存" : "SQL Server（已写入 Redis）")</span>
+        </div>
+    </section>
+    <p class="muted">统计生成时间（UTC）：@d.GeneratedAtUtc.ToString("u")</p>
+}
+
+<h2>书目与库存</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>书名</th>
+            <th>作者</th>
+            <th>ISBN</th>
+            <th>定价</th>
+            <th>库存合计</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var b in Model.Books)
+    {
+        <tr>
+            <td>@b.Title</td>
+            <td>@b.Author</td>
+            <td>@b.Isbn</td>
+            <td>¥@b.Price.ToString("F2")</td>
+            <td>@b.TotalQuantity</td>
+        </tr>
+    }
+    </tbody>
+</table>

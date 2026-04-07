@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - 图书仓库</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="nav">
+        <a asp-controller="Home" asp-action="Index">首页</a>
+        <a asp-controller="Books" asp-action="Create">新增图书</a>
+        <a asp-controller="Home" asp-action="Privacy">隐私</a>
+    </header>
+    <main class="main">
+        @RenderBody()
+    </main>
+    <footer class="footer">
+        <span>BookWarehouse · 微服务示例</span>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

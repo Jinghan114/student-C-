@@ -1,0 +1,50 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Your_password123"
+    ports:
+      - "1433:1433"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  catalog:
+    build:
+      context: ./src/BookWarehouse.Catalog.Api
+      dockerfile: Dockerfile
+    depends_on:
+      - sqlserver
+      - redis
+    restart: on-failure
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Catalog: "Server=sqlserver,1433;Database=BookWarehouse;User Id=sa;Password=Your_password123;TrustServerCertificate=True;"
+      ConnectionStrings__Redis: "redis:6379"
+
+  gateway:
+    build:
+      context: ./src/BookWarehouse.Gateway
+      dockerfile: Dockerfile
+    depends_on:
+      - catalog
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ReverseProxy__Clusters__catalog__Destinations__catalog1__Address: "http://catalog:8080"
+
+  web:
+    build:
+      context: ./src/BookWarehouse.Web
+      dockerfile: Dockerfile
+    depends_on:
+      - gateway
+    ports:
+      - "5200:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      CatalogApi__BaseUrl: "http://gateway:8080/catalog"
